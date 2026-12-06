@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TabunganTrip - pencatat target tabungan liburan impian.">
+  <title>TabunganTrip — Tabungan Liburan Impian</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <div class="brand">
+        <span class="brand__logo" aria-hidden="true">🧳</span>
+        <div>
+          <h1 class="brand__name">TabunganTrip</h1>
+          <p class="brand__tagline">Wujudkan liburan impianmu, satu setoran demi setoran.</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="header-controls__label" for="network-select">Simulasi koneksi</label>
+        <select id="network-select" class="input input--sm"></select>
+        <button id="reload-button" class="btn btn--ghost btn--sm" type="button">↻ Muat ulang</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <!-- ========== Form tambah / edit ========== -->
+    <section class="panel form-panel" aria-labelledby="form-title">
+      <form id="trip-form" novalidate>
+        <h2 id="form-title" class="panel__title">Tambah Destinasi Impian</h2>
+
+        <fieldset id="trip-fieldset" class="form-fieldset">
+          <div class="field">
+            <label for="destination">Nama destinasi <span class="required">*</span></label>
+            <input id="destination" name="destination" type="text" class="input"
+                   placeholder="Contoh: Road trip Lombok" maxlength="50"
+                   aria-describedby="error-destination">
+            <p id="error-destination" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="location">Lokasi <span class="required">*</span></label>
+            <input id="location" name="location" type="text" class="input"
+                   placeholder="Contoh: NTB, Indonesia" maxlength="60"
+                   aria-describedby="error-location">
+            <p id="error-location" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="category">Kategori <span class="required">*</span></label>
+              <select id="category" name="category" class="input" aria-describedby="error-category"></select>
+              <p id="error-category" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="priority">Prioritas <span class="required">*</span></label>
+              <select id="priority" name="priority" class="input" aria-describedby="error-priority"></select>
+              <p id="error-priority" class="field-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="targetCost">Estimasi biaya (Rp) <span class="required">*</span></label>
+              <input id="targetCost" name="targetCost" type="number" class="input"
+                     min="100000" step="1000" placeholder="5000000"
+                     aria-describedby="error-targetCost">
+              <p id="error-targetCost" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="saved">Tabungan awal (Rp)</label>
+              <input id="saved" name="saved" type="number" class="input"
+                     min="0" step="1000" placeholder="0"
+                     aria-describedby="error-saved">
+              <p id="error-saved" class="field-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="targetDate">Target tanggal berangkat <span class="required">*</span></label>
+            <input id="targetDate" name="targetDate" type="date" class="input"
+                   aria-describedby="error-targetDate">
+            <p id="error-targetDate" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email pengingat <span class="optional">(opsional)</span></label>
+            <input id="email" name="email" type="email" class="input"
+                   placeholder="nama@email.com" autocomplete="email"
+                   aria-describedby="error-email">
+            <p id="error-email" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <p id="form-preview" class="form-preview" aria-live="polite" hidden></p>
+
+          <div class="form-actions">
+            <button id="submit-button" class="btn btn--primary" type="submit">Simpan Destinasi</button>
+            <button id="cancel-button" class="btn btn--ghost" type="button" hidden>Batal</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- ========== Statistik & daftar ========== -->
+    <section class="content" aria-label="Daftar destinasi">
+      <div id="stats" class="stats" aria-live="polite"></div>
+
+      <div class="panel toolbar">
+        <div class="field toolbar__search">
+          <label for="search-input">Cari destinasi</label>
+          <input id="search-input" type="search" class="input" placeholder="Ketik nama atau lokasi...">
+        </div>
+
+        <div class="field">
+          <label for="status-filter">Status</label>
+          <select id="status-filter" class="input">
+            <option value="semua">Semua</option>
+            <option value="berjalan">Sedang menabung</option>
+            <option value="tercapai">Target tercapai</option>
+            <option value="terlambat">Lewat target</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sort-select">Urutkan</label>
+          <select id="sort-select" class="input">
+            <option value="deadline">Deadline terdekat</option>
+            <option value="progress">Progres tertinggi</option>
+            <option value="priority">Prioritas tertinggi</option>
+            <option value="cost">Biaya terbesar</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <div id="trip-list" class="trip-list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p class="container">Mini Project TPM BNCC Week 1 · Ihsan · Kelompok 4</p>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

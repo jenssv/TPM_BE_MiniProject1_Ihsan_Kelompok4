@@ -1,0 +1,19 @@
+{
+  "name": "tpm-be-miniproject1-ihsan-kelompok4",
+  "version": "1.0.0",
+  "description": "TabunganTrip - aplikasi web pencatat target tabungan liburan impian (HTML & Vanilla JavaScript ES Modules).",
+  "type": "module",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "npx live-server --port=5500 --open=index.html"
+  },
+  "keywords": [
+    "vanilla-javascript",
+    "es-modules",
+    "dom",
+    "async-await",
+    "bncc"
+  ],
+  "author": "Ihsan - Kelompok 4",
+  "license": "MIT"
+}

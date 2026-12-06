@@ -1,0 +1,692 @@
+/* =============================================================
+   TabunganTrip — style dasar
+   Warna & ukuran dikumpulkan di :root agar mudah diganti
+   sesuai referensi desain nanti.
+   ============================================================= */
+
+:root {
+  --color-bg: #f4f7f6;
+  --color-surface: #ffffff;
+  --color-border: #dfe6e4;
+  --color-text: #1d2b2a;
+  --color-muted: #5f6f6d;
+
+  --color-primary: #0f8b7d;
+  --color-primary-hover: #0b6f64;
+  --color-primary-soft: #e0f3f0;
+
+  --color-success: #2e9d4f;
+  --color-success-soft: #e3f5e8;
+  --color-warning: #c77700;
+  --color-warning-soft: #fff3df;
+  --color-danger: #d13f3f;
+  --color-danger-soft: #fde8e8;
+  --color-info: #2f6fca;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(16, 40, 37, 0.06);
+  --shadow-md: 0 6px 18px rgba(16, 40, 37, 0.08);
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.container {
+  width: min(1200px, 100% - 32px);
+  margin-inline: auto;
+}
+
+/* ---------- Header ---------- */
+
+.app-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding-block: 16px;
+}
+
+.app-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand__logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 26px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.brand__name {
+  font-size: 1.4rem;
+  color: var(--color-primary);
+}
+
+.brand__tagline {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-controls__label {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Layout ---------- */
+
+.layout {
+  display: grid;
+  gap: 24px;
+  padding-block: 24px 48px;
+}
+
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: 360px 1fr;
+    align-items: start;
+  }
+
+  .form-panel {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel__title {
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Form ---------- */
+
+.form-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.form-fieldset:disabled {
+  opacity: 0.7;
+}
+
+#trip-form.is-editing {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: 10px;
+  border-radius: var(--radius-sm);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.input {
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.input.is-invalid {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-danger-soft);
+}
+
+.input--sm {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+.field-error {
+  min-height: 1em;
+  font-size: 0.8rem;
+  color: var(--color-danger);
+}
+
+.form-preview {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.form-actions .btn--primary {
+  flex: 1;
+}
+
+/* ---------- Tombol ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn--sm {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.btn--primary {
+  color: #fff;
+  background: var(--color-primary);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.btn--ghost {
+  color: var(--color-text);
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+
+.btn--danger {
+  color: var(--color-danger);
+  background: transparent;
+  border-color: var(--color-danger-soft);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+}
+
+.btn.is-loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ---------- Statistik ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  padding: 14px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.stat__label {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.stat__value {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.stat--accent .stat__value {
+  color: var(--color-primary);
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  padding: 16px;
+}
+
+.toolbar .field {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .toolbar,
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.result-count {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Kartu destinasi ---------- */
+
+.trip-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.trip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s, opacity 0.15s;
+}
+
+.trip-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.trip-card--tercapai {
+  border-top-color: var(--color-success);
+}
+
+.trip-card--terlambat {
+  border-top-color: var(--color-warning);
+}
+
+.trip-card.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.trip-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.badge {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-muted);
+}
+
+.badge--priority-tinggi {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.badge--priority-sedang {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.badge--priority-rendah {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.trip-card__title {
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.trip-card__location {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.trip-card__amount {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trip-card__saved {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.trip-card__target {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.trip-card__percent {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.trip-card__percent--tercapai {
+  color: var(--color-success);
+}
+
+.trip-card__percent--terlambat {
+  color: var(--color-warning);
+}
+
+.progress {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-bg);
+}
+
+.progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transition: width 0.4s ease;
+}
+
+.progress__fill--tercapai {
+  background: var(--color-success);
+}
+
+.progress__fill--terlambat {
+  background: var(--color-warning);
+}
+
+.trip-meta {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.trip-meta__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trip-meta dt {
+  color: var(--color-muted);
+}
+
+.trip-meta dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.trip-meta__item--warning dd {
+  color: var(--color-warning);
+}
+
+.trip-card__status {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.trip-card__status--tercapai {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.trip-card__status--terlambat {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.trip-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.deposit-form {
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.deposit-form__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.deposit-form__row {
+  display: flex;
+  gap: 8px;
+}
+
+.deposit-form__row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Loading, kosong, error ---------- */
+
+.loading-state,
+.empty-state,
+.error-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.error-state {
+  color: var(--color-danger);
+  border-color: var(--color-danger-soft);
+}
+
+.empty-state__icon {
+  font-size: 2rem;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--color-primary-soft);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Toast ---------- */
+
+.toast-container {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(360px, calc(100% - 32px));
+}
+
+.toast {
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  color: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  background: var(--color-success);
+  animation: toast-in 0.25s ease;
+}
+
+.toast--error {
+  background: var(--color-danger);
+}
+
+.toast--info {
+  background: var(--color-info);
+}
+
+.toast--leaving {
+  animation: toast-out 0.25s ease forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.app-footer {
+  padding-block: 20px;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
