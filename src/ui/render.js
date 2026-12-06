@@ -1,10 +1,8 @@
-// =============================================================
 // render.js
 // Semua fungsi tampilan (DOM rendering). Hanya menerima data dan
-// menggambarnya ke layar — tidak mengubah state.
+// menggambarnya ke layar - tidak mengubah state.
 // Seluruh teks dari user dimasukkan via textContent / setAttribute,
 // TIDAK memakai innerHTML, untuk mencegah DOM-based XSS.
-// =============================================================
 
 import { CATEGORIES, PRIORITIES } from '../data/state.js';
 import {
@@ -19,11 +17,10 @@ import {
 
 const STATUS_LABELS = {
   berjalan: 'Sedang menabung',
-  tercapai: 'Target tercapai',
-  terlambat: 'Lewat target',
+  tercapai: 'Target tercapai · siap berangkat',
+  terlambat: 'Lewat tanggal target',
 };
 
-// Helper kecil untuk membuat elemen dengan createElement.
 const el = (tag, { className, text, attrs = {} } = {}, children = []) => {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -33,16 +30,38 @@ const el = (tag, { className, text, attrs = {} } = {}, children = []) => {
   return node;
 };
 
-// ---------- Kartu destinasi ----------
 
-const createProgressBar = (progress, status) => {
-  const fill = el('div', { className: `progress__fill progress__fill--${status}` });
-  fill.style.width = `${progress}%`;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const RING_RADIUS = 26;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+const svgEl = (tag, attrs = {}) => {
+  const node = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+  return node;
+};
+
+const createProgressRing = (progress, status) => {
+  const svg = svgEl('svg', { viewBox: '0 0 64 64', class: 'ring__svg', 'aria-hidden': 'true' });
+  svg.append(svgEl('circle', { cx: 32, cy: 32, r: RING_RADIUS, class: 'ring__track' }));
+
+  if (progress > 0) {
+    svg.append(
+      svgEl('circle', {
+        cx: 32,
+        cy: 32,
+        r: RING_RADIUS,
+        class: `ring__fill ring__fill--${status}`,
+        'stroke-dasharray': RING_CIRCUMFERENCE.toFixed(2),
+        'stroke-dashoffset': (RING_CIRCUMFERENCE * (1 - progress / 100)).toFixed(2),
+      }),
+    );
+  }
 
   return el(
     'div',
     {
-      className: 'progress',
+      className: 'ring',
       attrs: {
         role: 'progressbar',
         'aria-valuemin': '0',
@@ -51,7 +70,7 @@ const createProgressBar = (progress, status) => {
         'aria-label': 'Progres tabungan',
       },
     },
-    [fill],
+    [svg, el('span', { className: 'ring__label', text: `${progress}%` })],
   );
 };
 
@@ -78,7 +97,7 @@ const createDepositForm = (id, isBusy) => {
   if (isBusy) input.disabled = true;
 
   const submitButton = el('button', {
-    className: 'btn btn--primary btn--sm',
+    className: 'btn btn--secondary btn--sm',
     text: isBusy ? 'Memproses...' : 'Setor',
     attrs: { type: 'submit' },
   });
@@ -107,24 +126,26 @@ export const createTripCard = (trip, isBusy = false) => {
   const { id, destination, location, category, targetCost, saved, targetDate, priority, email } = trip;
   const status = getTripStatus(trip);
   const progress = calcProgress(trip);
-  const { label: categoryLabel, icon } = CATEGORIES[category] ?? { label: category, icon: '📍' };
+  const { label: categoryLabel } = CATEGORIES[category] ?? { label: category };
 
   const header = el('header', { className: 'trip-card__header' }, [
-    el('div', { className: 'trip-card__badges' }, [
-      el('span', { className: 'badge badge--category', text: `${icon} ${categoryLabel}` }),
-      el('span', {
-        className: `badge badge--priority-${priority}`,
-        text: `Prioritas ${PRIORITIES[priority]?.label ?? priority}`,
-      }),
+    el('div', { className: 'trip-card__heading' }, [
+      el('div', { className: 'trip-card__badges' }, [
+        el('span', { className: 'badge badge--category', text: categoryLabel }),
+        el('span', {
+          className: `badge badge--priority-${priority}`,
+          text: `Prioritas ${PRIORITIES[priority]?.label ?? priority}`,
+        }),
+      ]),
+      el('h3', { className: 'trip-card__title', text: destination }),
+      el('p', { className: 'trip-card__location', text: location }),
     ]),
-    el('h3', { className: 'trip-card__title', text: destination }),
-    el('p', { className: 'trip-card__location', text: `📍 ${location}` }),
+    createProgressRing(progress, status),
   ]);
 
   const amountRow = el('div', { className: 'trip-card__amount' }, [
     el('span', { className: 'trip-card__saved', text: formatRupiah(saved) }),
     el('span', { className: 'trip-card__target', text: `dari ${formatRupiah(targetCost)}` }),
-    el('span', { className: `trip-card__percent trip-card__percent--${status}`, text: `${progress}%` }),
   ]);
 
   const meta = el('dl', { className: 'trip-meta' }, [
@@ -142,11 +163,11 @@ export const createTripCard = (trip, isBusy = false) => {
 
   const statusBanner = el('p', {
     className: `trip-card__status trip-card__status--${status}`,
-    text: status === 'tercapai' ? '🎉 Tabungan tercapai, siap berangkat!' : STATUS_LABELS[status],
+    text: STATUS_LABELS[status],
   });
 
   const actions = el('div', { className: 'trip-card__actions' }, [
-    status !== 'tercapai' ? createActionButton('toggle-deposit', '+ Setor', 'primary', isBusy) : null,
+    status !== 'tercapai' ? createActionButton('toggle-deposit', 'Setor', 'secondary', isBusy) : null,
     createActionButton('edit', 'Edit', 'ghost', isBusy),
     createActionButton('delete', 'Hapus', 'danger', isBusy),
   ]);
@@ -154,7 +175,7 @@ export const createTripCard = (trip, isBusy = false) => {
   const card = el(
     'article',
     { className: `trip-card trip-card--${status}${isBusy ? ' is-busy' : ''}`, attrs: { 'data-id': id } },
-    [header, amountRow, createProgressBar(progress, status), meta, statusBanner, actions],
+    [header, amountRow, statusBanner, meta, actions],
   );
 
   if (status !== 'tercapai') card.append(createDepositForm(id, isBusy));
@@ -163,16 +184,14 @@ export const createTripCard = (trip, isBusy = false) => {
   return card;
 };
 
-// ---------- Daftar, statistik, status ----------
 
 export const renderTripList = (container, trips, { busyIds = new Set(), hasAnyData = true } = {}) => {
   if (trips.length === 0) {
     const message = hasAnyData
       ? 'Tidak ada destinasi yang cocok dengan pencarian / filter.'
-      : 'Belum ada destinasi impian. Tambahkan lewat form di samping!';
+      : 'Belum ada destinasi impian. Tambahkan lewat form di samping.';
     container.replaceChildren(
       el('div', { className: 'empty-state' }, [
-        el('p', { className: 'empty-state__icon', text: '🧳' }),
         el('p', { text: message }),
       ]),
     );
@@ -212,12 +231,11 @@ export const showLoadingState = (container, message) => {
 };
 
 export const showErrorState = (container, message, onRetry) => {
-  const retryButton = el('button', { className: 'btn btn--primary', text: '↻ Coba lagi', attrs: { type: 'button' } });
+  const retryButton = el('button', { className: 'btn btn--primary', text: 'Coba lagi', attrs: { type: 'button' } });
   retryButton.addEventListener('click', onRetry);
 
   container.replaceChildren(
     el('div', { className: 'error-state', attrs: { role: 'alert' } }, [
-      el('p', { className: 'empty-state__icon', text: '⚠️' }),
       el('p', { text: message }),
       retryButton,
     ]),
@@ -235,13 +253,12 @@ export const renderNetworkOptions = (select, modes, currentMode) => {
 
 export const renderSelectOptions = (select, entries, placeholder) => {
   const placeholderOption = el('option', { text: placeholder, attrs: { value: '' } });
-  const options = Object.entries(entries).map(([value, { label, icon }]) =>
-    el('option', { text: icon ? `${icon} ${label}` : label, attrs: { value } }),
+  const options = Object.entries(entries).map(([value, { label }]) =>
+    el('option', { text: label, attrs: { value } }),
   );
   select.replaceChildren(placeholderOption, ...options);
 };
 
-// ---------- Form ----------
 
 export const showFieldErrors = (form, errors) => {
   Array.from(form.elements).forEach((field) => {
@@ -273,8 +290,8 @@ export const fillTripForm = (form, trip) => {
 
 export const setFormMode = ({ title, submitButton, cancelButton, form }, editingName = null) => {
   const isEditing = editingName !== null;
-  title.textContent = isEditing ? `Edit: ${editingName}` : 'Tambah Destinasi Impian';
-  submitButton.textContent = isEditing ? 'Simpan Perubahan' : 'Simpan Destinasi';
+  title.textContent = isEditing ? `Edit: ${editingName}` : 'Tambah destinasi';
+  submitButton.textContent = isEditing ? 'Simpan perubahan' : 'Simpan destinasi';
   submitButton.dataset.label = submitButton.textContent;
   cancelButton.hidden = !isEditing;
   form.classList.toggle('is-editing', isEditing);
@@ -296,7 +313,12 @@ export const renderFormPreview = (element, message) => {
   element.hidden = !message;
 };
 
-// ---------- Toast ----------
+export const renderThemeToggle = (button, theme) => {
+  const isDark = theme === 'dark';
+  button.textContent = isDark ? 'Tema terang' : 'Tema gelap';
+  button.setAttribute('aria-pressed', String(isDark));
+};
+
 
 export const showToast = (message, type = 'success', duration = 3500) => {
   const container = document.querySelector('#toast-container');

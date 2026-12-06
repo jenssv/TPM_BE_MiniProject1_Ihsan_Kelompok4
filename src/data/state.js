@@ -1,19 +1,17 @@
-// =============================================================
 // state.js
 // Data manager: menyimpan state aplikasi (array of objects di
 // memori) dan menyediakan operasi CRUD + query. Tidak menyentuh DOM.
 // Setiap fungsi mengembalikan salinan agar state tidak diubah
 // langsung dari luar modul.
-// =============================================================
 
 import { generateId, calcProgress, getTripStatus } from '../utils/helpers.js';
 
 export const CATEGORIES = {
-  pantai: { label: 'Pantai & Pulau', icon: '🏖️' },
-  gunung: { label: 'Gunung & Alam', icon: '⛰️' },
-  kota: { label: 'Kota & Kuliner', icon: '🏙️' },
-  budaya: { label: 'Budaya & Sejarah', icon: '🏛️' },
-  'luar-negeri': { label: 'Luar Negeri', icon: '✈️' },
+  pantai: { label: 'Pantai & pulau' },
+  gunung: { label: 'Gunung & alam' },
+  kota: { label: 'Kota & kuliner' },
+  budaya: { label: 'Budaya & sejarah' },
+  'luar-negeri': { label: 'Luar negeri' },
 };
 
 export const PRIORITIES = {
@@ -24,7 +22,6 @@ export const PRIORITIES = {
 
 let trips = [];
 
-// ---------- Read ----------
 
 export const getTrips = () => trips.map((trip) => ({ ...trip }));
 
@@ -33,7 +30,6 @@ export const getTripById = (id) => {
   return trip ? { ...trip } : null;
 };
 
-// ---------- Create / Replace ----------
 
 export const setTrips = (list) => {
   trips = list.map((trip) => ({ ...trip }));
@@ -45,7 +41,6 @@ export const addTrip = (data) => {
   return { ...newTrip };
 };
 
-// ---------- Update ----------
 
 export const updateTrip = (id, changes) => {
   const index = trips.findIndex((trip) => trip.id === id);
@@ -63,7 +58,6 @@ export const addSaving = (id, amount) => {
   return { ...trip };
 };
 
-// ---------- Delete ----------
 
 export const deleteTrip = (id) => {
   const previousLength = trips.length;
@@ -71,7 +65,6 @@ export const deleteTrip = (id) => {
   return trips.length < previousLength;
 };
 
-// ---------- Query & statistik ----------
 
 const SORTERS = {
   deadline: (a, b) => a.targetDate.localeCompare(b.targetDate),

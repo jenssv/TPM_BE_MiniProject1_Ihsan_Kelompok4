@@ -1,10 +1,8 @@
-// =============================================================
 // asyncSim.js
 // Simulasi "server" dengan Promise + setTimeout.
 // Setiap request memiliki delay dan peluang gagal sesuai mode
 // jaringan, sehingga alur async/await + try...catch bisa diuji.
-// Di Week 2, fungsi-fungsi ini bisa diganti dengan fetch() ke REST API.
-// =============================================================
+
 
 import { addMonthsFromToday } from './helpers.js';
 

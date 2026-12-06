@@ -1,8 +1,6 @@
-// =============================================================
 // helpers.js
 // Fungsi utilitas murni (tanpa DOM): format, tanggal, kalkulasi
 // tabungan, dan validasi input.
-// =============================================================
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -10,7 +8,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_TARGET_COST = 100_000;
 export const MAX_AMOUNT = 1_000_000_000;
 
-// ---------- ID & format ----------
 
 export const generateId = () =>
   `trip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -23,7 +20,6 @@ const rupiahFormatter = new Intl.NumberFormat('id-ID', {
 
 export const formatRupiah = (amount) => rupiahFormatter.format(amount);
 
-// ---------- Tanggal ----------
 
 // "2027-03-15" -> Date lokal (menghindari pergeseran zona waktu UTC)
 export const parseLocalDate = (dateString) => {
@@ -66,11 +62,10 @@ export const daysUntil = (dateString) => {
 export const describeDaysLeft = (dateString) => {
   const days = daysUntil(dateString);
   if (days > 0) return `${days} hari lagi`;
-  if (days === 0) return 'Hari ini!';
+  if (days === 0) return 'Hari ini';
   return `Lewat ${Math.abs(days)} hari`;
 };
 
-// ---------- Kalkulasi tabungan ----------
 
 export const calcProgress = ({ targetCost, saved }) =>
   targetCost > 0 ? Math.min(100, Math.floor((saved / targetCost) * 100)) : 0;
@@ -94,9 +89,6 @@ export const getTripStatus = (trip) => {
   return 'berjalan';
 };
 
-// ---------- Validasi ----------
-
-// Mengembalikan object { namaField: 'pesan error' }. Kosong = valid.
 export const validateTrip = ({
   destination,
   location,
@@ -136,7 +128,6 @@ export const validateTrip = ({
   return errors;
 };
 
-// Mengembalikan pesan error atau null jika valid.
 export const validateDeposit = (amount) => {
   if (Number.isNaN(amount) || amount <= 0) return 'Jumlah setoran harus lebih dari 0.';
   if (amount > MAX_AMOUNT) return `Setoran maksimal ${formatRupiah(MAX_AMOUNT)}.`;

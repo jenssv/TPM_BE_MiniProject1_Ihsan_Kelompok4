@@ -1,9 +1,7 @@
-// =============================================================
 // app.js
 // Entry point: menghubungkan event handler (UI) dengan data
 // manager (state.js), simulasi server (asyncSim.js), dan
 // fungsi tampilan (render.js).
-// =============================================================
 
 import {
   CATEGORIES,
@@ -49,10 +47,11 @@ import {
   setFormMode,
   setButtonLoading,
   renderFormPreview,
+  renderThemeToggle,
   showToast,
 } from './ui/render.js';
 
-// ---------- Referensi elemen DOM ----------
+// Referensi elemen DOM
 
 const tripForm = document.querySelector('#trip-form');
 const formFieldset = document.querySelector('#trip-fieldset');
@@ -68,10 +67,11 @@ const statusFilter = document.querySelector('#status-filter');
 const sortSelect = document.querySelector('#sort-select');
 const networkSelect = document.querySelector('#network-select');
 const reloadButton = document.querySelector('#reload-button');
+const themeButton = document.querySelector('#theme-button');
 
 const formElements = { title: formTitle, submitButton, cancelButton, form: tripForm };
 
-// ---------- State khusus UI ----------
+// State khusus UI
 
 const uiState = {
   isLoaded: false,
@@ -80,7 +80,7 @@ const uiState = {
   filters: { search: '', status: 'semua', sortBy: 'deadline' },
 };
 
-// ---------- Helper ----------
+// Helper 
 
 const toNumber = (value, fallback = NaN) => (value === '' || value === undefined ? fallback : Number(value));
 
@@ -133,7 +133,7 @@ const setAppLocked = (isLocked) => {
   });
 };
 
-// ---------- Mode form (tambah / edit) ----------
+// Mode form (tambah / edit)
 
 const resetForm = () => {
   tripForm.reset();
@@ -176,12 +176,12 @@ const updateFormPreview = () => {
   renderFormPreview(
     formPreview,
     monthly === 0
-      ? '🎉 Tabungan awal sudah memenuhi target!'
-      : `💡 Kamu perlu menabung sekitar ${formatRupiah(monthly)} per bulan.`,
+      ? 'Tabungan awal sudah memenuhi target.'
+      : `Perlu menabung sekitar ${formatRupiah(monthly)} per bulan.`,
   );
 };
 
-// ---------- Async: muat data awal ----------
+// Async: muat data awal
 
 const loadData = async () => {
   uiState.isLoaded = false;
@@ -204,7 +204,6 @@ const loadData = async () => {
   }
 };
 
-// ---------- Event handler: form tambah / edit ----------
 
 const handleTripSubmit = async (event) => {
   event.preventDefault();
@@ -251,7 +250,6 @@ const handleTripSubmit = async (event) => {
   }
 };
 
-// ---------- Event handler: aksi pada kartu ----------
 
 const handleDelete = async (id) => {
   const trip = getTripById(id);
@@ -323,7 +321,7 @@ const handleDepositSubmit = async (event) => {
 
     showToast(
       reachedTarget
-        ? `🎉 Selamat! Target "${updatedTrip.destination}" tercapai!`
+        ? `Target "${updatedTrip.destination}" tercapai. Siap berangkat.`
         : `Setoran ${formatRupiah(amount)} ke "${updatedTrip.destination}" berhasil.`,
     );
   } catch (error) {
@@ -333,7 +331,6 @@ const handleDepositSubmit = async (event) => {
   }
 };
 
-// ---------- Event handler: filter, mode jaringan, muat ulang ----------
 
 const updateFilters = (changes) => {
   uiState.filters = { ...uiState.filters, ...changes };
@@ -356,11 +353,25 @@ const handleReload = () => {
   loadData();
 };
 
-// ---------- Inisialisasi ----------
+// Tema terang / gelap (Kernel design system). Default mengikuti setelan OS.
+const getInitialTheme = () =>
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+const applyTheme = (theme) => {
+  document.documentElement.dataset.theme = theme;
+  renderThemeToggle(themeButton, theme);
+};
+
+const handleThemeToggle = () => {
+  const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(nextTheme);
+};
+
 
 const init = () => {
-  renderSelectOptions(tripForm.elements.category, CATEGORIES, '-- Pilih kategori --');
-  renderSelectOptions(tripForm.elements.priority, PRIORITIES, '-- Pilih prioritas --');
+  applyTheme(getInitialTheme());
+  renderSelectOptions(tripForm.elements.category, CATEGORIES, 'Pilih kategori');
+  renderSelectOptions(tripForm.elements.priority, PRIORITIES, 'Pilih prioritas');
   renderNetworkOptions(networkSelect, NETWORK_MODES, getNetworkMode());
   tripForm.elements.targetDate.min = addDaysFromToday(1);
   setFormMode(formElements);
@@ -376,11 +387,12 @@ const init = () => {
   tripList.addEventListener('submit', handleDepositSubmit);
 
   searchInput.addEventListener('input', () => updateFilters({ search: searchInput.value }));
-  statusFilter.addEventListener('change', () => updateFilters({ status: statusFilter.value }));
+  statusFilter.addEventListener('change', ({ target }) => updateFilters({ status: target.value }));
   sortSelect.addEventListener('change', () => updateFilters({ sortBy: sortSelect.value }));
 
   networkSelect.addEventListener('change', handleNetworkChange);
   reloadButton.addEventListener('click', handleReload);
+  themeButton.addEventListener('click', handleThemeToggle);
 
   loadData();
 };

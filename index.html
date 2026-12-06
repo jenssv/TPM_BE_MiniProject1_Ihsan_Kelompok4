@@ -5,32 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="TabunganTrip - pencatat target tabungan liburan impian.">
   <title>TabunganTrip — Tabungan Liburan Impian</title>
+  <!-- Font sistem Apple (SF Pro) dipakai otomatis di macOS/iOS; Inter sebagai cadangan di Windows/Android -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="app-header">
     <div class="container app-header__inner">
-      <div class="brand">
-        <span class="brand__logo" aria-hidden="true">🧳</span>
-        <div>
-          <h1 class="brand__name">TabunganTrip</h1>
-          <p class="brand__tagline">Wujudkan liburan impianmu, satu setoran demi setoran.</p>
-        </div>
-      </div>
+      <p class="brand">TabunganTrip</p>
 
       <div class="header-controls">
         <label class="header-controls__label" for="network-select">Simulasi koneksi</label>
         <select id="network-select" class="input input--sm"></select>
-        <button id="reload-button" class="btn btn--ghost btn--sm" type="button">↻ Muat ulang</button>
+        <button id="reload-button" class="btn btn--ghost btn--sm" type="button">Muat ulang</button>
+        <button id="theme-button" class="btn btn--ghost btn--sm" type="button" aria-pressed="false">Tema gelap</button>
       </div>
     </div>
   </header>
 
+  <section class="hero container" aria-labelledby="hero-title">
+    <p class="hero__eyebrow">Tabungan liburan</p>
+    <h1 id="hero-title" class="hero__title">Liburan impian.<br>Satu setoran demi setoran.</h1>
+    <p class="hero__subtitle">Catat destinasi, pantau progres tabungan, dan ketahui berapa yang perlu disisihkan setiap bulan.</p>
+  </section>
+
   <main class="container layout">
-    <!-- ========== Form tambah / edit ========== -->
     <section class="panel form-panel" aria-labelledby="form-title">
       <form id="trip-form" novalidate>
-        <h2 id="form-title" class="panel__title">Tambah Destinasi Impian</h2>
+        <h2 id="form-title" class="panel__title">Tambah destinasi</h2>
 
         <fieldset id="trip-fieldset" class="form-fieldset">
           <div class="field">
@@ -99,36 +103,48 @@
           <p id="form-preview" class="form-preview" aria-live="polite" hidden></p>
 
           <div class="form-actions">
-            <button id="submit-button" class="btn btn--primary" type="submit">Simpan Destinasi</button>
+            <button id="submit-button" class="btn btn--primary" type="submit">Simpan destinasi</button>
             <button id="cancel-button" class="btn btn--ghost" type="button" hidden>Batal</button>
           </div>
         </fieldset>
       </form>
     </section>
 
-    <!-- ========== Statistik & daftar ========== -->
     <section class="content" aria-label="Daftar destinasi">
+      <h2 class="section-title">Ringkasan</h2>
       <div id="stats" class="stats" aria-live="polite"></div>
 
-      <div class="panel toolbar">
+      <div class="toolbar">
         <div class="field toolbar__search">
-          <label for="search-input">Cari destinasi</label>
-          <input id="search-input" type="search" class="input" placeholder="Ketik nama atau lokasi...">
+          <label class="visually-hidden" for="search-input">Cari destinasi</label>
+          <input id="search-input" type="search" class="input input--search" placeholder="Cari destinasi atau lokasi">
         </div>
 
-        <div class="field">
-          <label for="status-filter">Status</label>
-          <select id="status-filter" class="input">
-            <option value="semua">Semua</option>
-            <option value="berjalan">Sedang menabung</option>
-            <option value="tercapai">Target tercapai</option>
-            <option value="terlambat">Lewat target</option>
-          </select>
-        </div>
+        <fieldset id="status-filter" class="segmented-field">
+          <legend class="visually-hidden">Filter status</legend>
+          <div class="segmented">
+            <label class="segmented__option">
+              <input type="radio" name="status" value="semua" checked>
+              <span>Semua</span>
+            </label>
+            <label class="segmented__option">
+              <input type="radio" name="status" value="berjalan">
+              <span>Menabung</span>
+            </label>
+            <label class="segmented__option">
+              <input type="radio" name="status" value="tercapai">
+              <span>Tercapai</span>
+            </label>
+            <label class="segmented__option">
+              <input type="radio" name="status" value="terlambat">
+              <span>Terlambat</span>
+            </label>
+          </div>
+        </fieldset>
 
-        <div class="field">
-          <label for="sort-select">Urutkan</label>
-          <select id="sort-select" class="input">
+        <div class="field toolbar__sort">
+          <label class="visually-hidden" for="sort-select">Urutkan</label>
+          <select id="sort-select" class="input input--sm">
             <option value="deadline">Deadline terdekat</option>
             <option value="progress">Progres tertinggi</option>
             <option value="priority">Prioritas tertinggi</option>
@@ -137,13 +153,16 @@
         </div>
       </div>
 
-      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <div class="section-heading">
+        <h2 class="section-title">Destinasi impian</h2>
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+      </div>
       <div id="trip-list" class="trip-list"></div>
     </section>
   </main>
 
   <footer class="app-footer">
-    <p class="container">Mini Project TPM BNCC Week 1 · Ihsan · Kelompok 4</p>
+    <p class="container">Mini Project TPM BNCC Week 1</p>
   </footer>
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
