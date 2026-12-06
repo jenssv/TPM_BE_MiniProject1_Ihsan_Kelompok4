@@ -22,17 +22,6 @@ TabunganTrip adalah prototype aplikasi web interaktif untuk mencatat **target ta
 | Mode koneksi | Pilih *Stabil*, *Normal* (20% gagal), atau *Buruk* (50% gagal) untuk menguji penanganan error |
 | Tema terang & gelap | Mengikuti setelan OS, bisa diganti lewat tombol **Tema gelap / Tema terang** |
 
-### Desain: gaya ala Apple
-
-- **Font sistem**: SF Pro otomatis di macOS/iOS, Inter sebagai cadangan di Windows/Android.
-- **Header kaca buram** (`backdrop-filter`) yang menempel di atas, hero dengan judul besar.
-- **Kartu** putih bersudut besar dengan bayangan halus dan efek naik saat hover.
-- **Cincin progres** (SVG, dibuat dengan `createElementNS`) di setiap kartu.
-- **Segmented control** untuk filter status (radio button yang ditata seperti kontrol iOS).
-- **Tombol pil**, info kartu bergaya *inset grouped list*, dan toast pil di bagian atas.
-- **Tema terang & gelap** dengan palet warna sistem Apple (biru, hijau, oranye, merah).
-
-Semua token warna, radius, dan bayangan ada di bagian `:root` pada `css/style.css`.
 
 ---
 
