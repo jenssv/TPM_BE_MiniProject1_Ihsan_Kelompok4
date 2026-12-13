@@ -5,9 +5,13 @@ node_modules/
 *.log
 npm-debug.log*
 
-# Environment
+# Environment (rahasia) — .env.example tetap ikut di-commit
 .env
 .env.*
+!.env.example
+
+# Prisma
+prisma/dev.db
 
 # Editor & OS
 .vscode/*

@@ -990,3 +990,47 @@ input[type="number"],
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Indikator koneksi server (Week 2) ---------- */
+
+.api-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-secondary);
+  background: var(--fill);
+  border-radius: var(--radius-pill);
+}
+
+.api-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--label-secondary);
+}
+
+.api-status[data-status="online"]::before {
+  background: var(--green);
+}
+
+.api-status[data-status="offline"] {
+  color: var(--red-text);
+}
+
+.api-status[data-status="offline"]::before {
+  background: var(--red);
+}
+
+.api-status[data-status="connecting"]::before {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}

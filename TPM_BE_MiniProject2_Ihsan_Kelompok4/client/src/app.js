@@ -1,30 +1,29 @@
 // app.js
-// Entry point: menghubungkan event handler (UI) dengan data
-// manager (state.js), simulasi server (asyncSim.js), dan
-// fungsi tampilan (render.js).
+// Entry point frontend: menghubungkan event handler (UI) dengan REST API
+// (api/apiClient.js), cache data (data/state.js), dan fungsi tampilan
+// (ui/render.js). Semua perubahan data dikirim ke server dengan fetch();
+// UI baru diperbarui setelah server membalas sukses.
 
 import {
-  CATEGORIES,
   PRIORITIES,
+  setCategories,
+  getCategories,
+  setTrips,
   getTrips,
   getTripById,
-  setTrips,
-  addTrip,
-  updateTrip,
-  addSaving,
-  deleteTrip,
+  upsertTrip,
+  removeTrip,
   queryTrips,
   getStats,
 } from './data/state.js';
 import {
-  NETWORK_MODES,
-  getNetworkMode,
-  setNetworkMode,
-  fetchInitialTrips,
-  saveTripRemote,
-  deleteTripRemote,
-  depositRemote,
-} from './utils/asyncSim.js';
+  fetchCategories,
+  fetchTrips,
+  createTrip,
+  updateTrip,
+  deleteTrip,
+  addDeposit,
+} from './api/apiClient.js';
 import {
   validateTrip,
   validateDeposit,
@@ -39,7 +38,7 @@ import {
   renderStats,
   showLoadingState,
   showErrorState,
-  renderNetworkOptions,
+  renderApiStatus,
   renderSelectOptions,
   showFieldErrors,
   clearFieldError,
@@ -51,7 +50,7 @@ import {
   showToast,
 } from './ui/render.js';
 
-// Referensi elemen DOM
+// ---------- Referensi elemen DOM ----------
 
 const tripForm = document.querySelector('#trip-form');
 const formFieldset = document.querySelector('#trip-fieldset');
@@ -65,13 +64,13 @@ const resultCount = document.querySelector('#result-count');
 const searchInput = document.querySelector('#search-input');
 const statusFilter = document.querySelector('#status-filter');
 const sortSelect = document.querySelector('#sort-select');
-const networkSelect = document.querySelector('#network-select');
+const apiStatus = document.querySelector('#api-status');
 const reloadButton = document.querySelector('#reload-button');
 const themeButton = document.querySelector('#theme-button');
 
 const formElements = { title: formTitle, submitButton, cancelButton, form: tripForm };
 
-// State khusus UI
+// ---------- State khusus UI ----------
 
 const uiState = {
   isLoaded: false,
@@ -80,7 +79,7 @@ const uiState = {
   filters: { search: '', status: 'semua', sortBy: 'deadline' },
 };
 
-// Helper 
+// ---------- Helper ----------
 
 const toNumber = (value, fallback = NaN) => (value === '' || value === undefined ? fallback : Number(value));
 
@@ -88,7 +87,7 @@ const readTripForm = (form) => {
   const {
     destination = '',
     location = '',
-    category = '',
+    categoryId = '',
     targetCost = '',
     saved = '',
     targetDate = '',
@@ -99,7 +98,7 @@ const readTripForm = (form) => {
   return {
     destination: destination.trim(),
     location: location.trim(),
-    category,
+    categoryId: categoryId ? Number(categoryId) : '',
     targetCost: toNumber(targetCost),
     saved: toNumber(saved, 0),
     targetDate,
@@ -133,7 +132,19 @@ const setAppLocked = (isLocked) => {
   });
 };
 
-// Mode form (tambah / edit)
+// Status 0 = server tidak bisa dihubungi
+const updateApiStatusFromError = (error) => {
+  if (error.status === 0) renderApiStatus(apiStatus, 'offline');
+};
+
+// Data sudah dihapus di server (mis. dari Postman): hapus juga dari cache
+const handleMissingTrip = (id, error) => {
+  if (error.status !== 404) return;
+  removeTrip(id);
+  if (uiState.editingId === id) exitEditMode();
+};
+
+// ---------- Mode form (tambah / edit) ----------
 
 const resetForm = () => {
   tripForm.reset();
@@ -181,21 +192,33 @@ const updateFormPreview = () => {
   );
 };
 
-// Async: muat data awal
+const renderCategoryOptions = () => {
+  const options = getCategories().map(({ id, name }) => ({ value: id, label: name }));
+  renderSelectOptions(tripForm.elements.categoryId, options, 'Pilih kategori');
+};
+
+// ---------- Async: muat data dari server ----------
 
 const loadData = async () => {
   uiState.isLoaded = false;
   setAppLocked(true);
+  renderApiStatus(apiStatus, 'connecting');
   showLoadingState(tripList, 'Memuat daftar destinasi impian dari server...');
   resultCount.textContent = 'Memuat...';
 
   try {
-    const trips = await fetchInitialTrips();
+    // Dua request berjalan paralel
+    const [categories, trips] = await Promise.all([fetchCategories(), fetchTrips()]);
+
+    setCategories(categories);
     setTrips(trips);
+    renderCategoryOptions();
+
     uiState.isLoaded = true;
+    renderApiStatus(apiStatus, 'online');
     refreshView();
-    showToast(`${trips.length} destinasi berhasil dimuat.`, 'info');
   } catch (error) {
+    renderApiStatus(apiStatus, error.status === 0 ? 'offline' : 'online');
     showErrorState(tripList, error.message, loadData);
     resultCount.textContent = 'Gagal memuat';
     showToast(error.message, 'error');
@@ -204,6 +227,7 @@ const loadData = async () => {
   }
 };
 
+// ---------- Event handler: form tambah / edit ----------
 
 const handleTripSubmit = async (event) => {
   event.preventDefault();
@@ -213,6 +237,8 @@ const handleTripSubmit = async (event) => {
   }
 
   const data = readTripForm(tripForm);
+
+  // Validasi di browser untuk umpan balik cepat (server tetap memvalidasi ulang)
   const errors = validateTrip(data);
   showFieldErrors(tripForm, errors);
 
@@ -230,26 +256,26 @@ const handleTripSubmit = async (event) => {
   formFieldset.disabled = true;
 
   try {
-    const savedTrip = await saveTripRemote(data);
+    const savedTrip = isEditing ? await updateTrip(editingId, data) : await createTrip(data);
+    upsertTrip(savedTrip);
 
-    if (isEditing) {
-      updateTrip(editingId, savedTrip);
-      showToast(`Destinasi "${savedTrip.destination}" berhasil diperbarui.`);
-    } else {
-      addTrip(savedTrip);
-      showToast(`Destinasi "${savedTrip.destination}" berhasil ditambahkan.`);
-    }
-
+    showToast(`Destinasi "${savedTrip.destination}" berhasil ${isEditing ? 'diperbarui' : 'ditambahkan'}.`);
     exitEditMode();
     refreshView();
   } catch (error) {
+    updateApiStatusFromError(error);
+    // 400 dari validator backend: tampilkan pesan per field di form
+    if (error.status === 400 && error.errors) showFieldErrors(tripForm, error.errors);
+    if (isEditing) handleMissingTrip(editingId, error);
     showToast(error.message, 'error');
+    refreshView();
   } finally {
     formFieldset.disabled = false;
     setButtonLoading(submitButton, false);
   }
 };
 
+// ---------- Event handler: aksi pada kartu ----------
 
 const handleDelete = async (id) => {
   const trip = getTripById(id);
@@ -260,11 +286,13 @@ const handleDelete = async (id) => {
 
   setBusy(id, true);
   try {
-    await deleteTripRemote(id);
-    deleteTrip(id);
+    await deleteTrip(id);
+    removeTrip(id);
     if (uiState.editingId === id) exitEditMode();
     showToast(`Destinasi "${trip.destination}" dihapus.`, 'info');
   } catch (error) {
+    updateApiStatusFromError(error);
+    handleMissingTrip(id, error);
     showToast(error.message, 'error');
   } finally {
     setBusy(id, false);
@@ -284,7 +312,7 @@ const handleListClick = (event) => {
   if (!button) return;
 
   const card = button.closest('.trip-card');
-  const { id } = card.dataset;
+  const id = Number(card.dataset.id); // dataset selalu string, id dari database berupa angka
 
   const actions = {
     'toggle-deposit': () => toggleDepositForm(card),
@@ -300,7 +328,7 @@ const handleDepositSubmit = async (event) => {
   if (!depositForm) return;
   event.preventDefault();
 
-  const { id } = depositForm.dataset;
+  const id = Number(depositForm.dataset.id);
   const amountInput = depositForm.elements.amount;
   const errorElement = depositForm.querySelector('.field-error');
   const amount = toNumber(amountInput.value);
@@ -315,8 +343,7 @@ const handleDepositSubmit = async (event) => {
 
   setBusy(id, true);
   try {
-    await depositRemote(id, amount);
-    const updatedTrip = addSaving(id, amount);
+    const updatedTrip = upsertTrip(await addDeposit(id, amount));
     const reachedTarget = updatedTrip.saved >= updatedTrip.targetCost;
 
     showToast(
@@ -325,35 +352,28 @@ const handleDepositSubmit = async (event) => {
         : `Setoran ${formatRupiah(amount)} ke "${updatedTrip.destination}" berhasil.`,
     );
   } catch (error) {
-    showToast(error.message, 'error');
+    updateApiStatusFromError(error);
+    handleMissingTrip(id, error);
+    showToast(error.errors?.amount ?? error.message, 'error');
   } finally {
     setBusy(id, false);
   }
 };
 
+// ---------- Event handler: filter, muat ulang, tema ----------
 
 const updateFilters = (changes) => {
   uiState.filters = { ...uiState.filters, ...changes };
   refreshView();
 };
 
-const handleNetworkChange = () => {
-  setNetworkMode(networkSelect.value);
-  showToast(`Mode koneksi: ${NETWORK_MODES[networkSelect.value].label}`, 'info');
-};
-
 const handleReload = () => {
-  const isConfirmed = window.confirm(
-    'Muat ulang akan mengganti semua data dengan data contoh dari server. Lanjutkan?',
-  );
-  if (!isConfirmed) return;
-
   exitEditMode();
   uiState.busyIds.clear();
   loadData();
 };
 
-// Tema terang / gelap (Kernel design system). Default mengikuti setelan OS.
+// Tema terang / gelap. Default mengikuti setelan OS.
 const getInitialTheme = () =>
   window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 
@@ -367,12 +387,14 @@ const handleThemeToggle = () => {
   applyTheme(nextTheme);
 };
 
+// ---------- Inisialisasi ----------
 
 const init = () => {
   applyTheme(getInitialTheme());
-  renderSelectOptions(tripForm.elements.category, CATEGORIES, 'Pilih kategori');
-  renderSelectOptions(tripForm.elements.priority, PRIORITIES, 'Pilih prioritas');
-  renderNetworkOptions(networkSelect, NETWORK_MODES, getNetworkMode());
+
+  const priorityOptions = Object.entries(PRIORITIES).map(([value, { label }]) => ({ value, label }));
+  renderSelectOptions(tripForm.elements.priority, priorityOptions, 'Pilih prioritas');
+  renderCategoryOptions();
   tripForm.elements.targetDate.min = addDaysFromToday(1);
   setFormMode(formElements);
 
@@ -387,10 +409,10 @@ const init = () => {
   tripList.addEventListener('submit', handleDepositSubmit);
 
   searchInput.addEventListener('input', () => updateFilters({ search: searchInput.value }));
+  // Segmented control: event 'change' dari radio button di dalam fieldset
   statusFilter.addEventListener('change', ({ target }) => updateFilters({ status: target.value }));
   sortSelect.addEventListener('change', () => updateFilters({ sortBy: sortSelect.value }));
 
-  networkSelect.addEventListener('change', handleNetworkChange);
   reloadButton.addEventListener('click', handleReload);
   themeButton.addEventListener('click', handleThemeToggle);
 

@@ -4,7 +4,7 @@
 // Seluruh teks dari user dimasukkan via textContent / setAttribute,
 // TIDAK memakai innerHTML, untuk mencegah DOM-based XSS.
 
-import { CATEGORIES, PRIORITIES } from '../data/state.js';
+import { PRIORITIES } from '../data/state.js';
 import {
   formatRupiah,
   formatDate,
@@ -124,9 +124,10 @@ const createActionButton = (action, label, variant, isBusy) => {
 
 export const createTripCard = (trip, isBusy = false) => {
   const { id, destination, location, category, targetCost, saved, targetDate, priority, email } = trip;
+  // category berasal dari relasi Prisma (include): { id, name }
+  const categoryLabel = category?.name ?? 'Tanpa kategori';
   const status = getTripStatus(trip);
   const progress = calcProgress(trip);
-  const { label: categoryLabel } = CATEGORIES[category] ?? { label: category };
 
   const header = el('header', { className: 'trip-card__header' }, [
     el('div', { className: 'trip-card__heading' }, [
@@ -242,21 +243,27 @@ export const showErrorState = (container, message, onRetry) => {
   );
 };
 
-export const renderNetworkOptions = (select, modes, currentMode) => {
-  const options = Object.entries(modes).map(([value, { label }]) => {
-    const option = el('option', { text: label, attrs: { value } });
-    option.selected = value === currentMode;
-    return option;
-  });
-  select.replaceChildren(...options);
+// Indikator koneksi ke backend: 'connecting' | 'online' | 'offline'
+const API_STATUS_LABELS = {
+  connecting: 'Menghubungkan...',
+  online: 'Server terhubung',
+  offline: 'Server offline',
 };
 
-export const renderSelectOptions = (select, entries, placeholder) => {
+export const renderApiStatus = (element, status) => {
+  element.textContent = API_STATUS_LABELS[status] ?? status;
+  element.dataset.status = status;
+};
+
+// options: array of { value, label }
+export const renderSelectOptions = (select, options, placeholder) => {
+  const currentValue = select.value;
   const placeholderOption = el('option', { text: placeholder, attrs: { value: '' } });
-  const options = Object.entries(entries).map(([value, { label }]) =>
-    el('option', { text: label, attrs: { value } }),
+  const optionElements = options.map(({ value, label }) =>
+    el('option', { text: label, attrs: { value: String(value) } }),
   );
-  select.replaceChildren(placeholderOption, ...options);
+  select.replaceChildren(placeholderOption, ...optionElements);
+  select.value = currentValue;
 };
 
 
