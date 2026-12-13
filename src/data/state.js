@@ -1,10 +1,18 @@
 // state.js
-// Cache data dari server. Sumber data utama sekarang database (lewat
-// REST API); modul ini hanya menyimpan salinan terakhir hasil fetch()
-// agar UI bisa mencari, memfilter, dan mengurutkan tanpa request ulang.
-// Tidak menyentuh DOM. Setiap fungsi mengembalikan salinan data.
+// Data manager: menyimpan state aplikasi (array of objects di
+// memori) dan menyediakan operasi CRUD + query. Tidak menyentuh DOM.
+// Setiap fungsi mengembalikan salinan agar state tidak diubah
+// langsung dari luar modul.
 
-import { calcProgress, getTripStatus } from '../utils/helpers.js';
+import { generateId, calcProgress, getTripStatus } from '../utils/helpers.js';
+
+export const CATEGORIES = {
+  pantai: { label: 'Pantai & pulau' },
+  gunung: { label: 'Gunung & alam' },
+  kota: { label: 'Kota & kuliner' },
+  budaya: { label: 'Budaya & sejarah' },
+  'luar-negeri': { label: 'Luar negeri' },
+};
 
 export const PRIORITIES = {
   tinggi: { label: 'Tinggi', weight: 3 },
@@ -12,22 +20,8 @@ export const PRIORITIES = {
   rendah: { label: 'Rendah', weight: 1 },
 };
 
-let categories = [];
 let trips = [];
 
-// ---------- Category ----------
-
-export const setCategories = (list) => {
-  categories = list.map((category) => ({ ...category }));
-};
-
-export const getCategories = () => categories.map((category) => ({ ...category }));
-
-// ---------- Trip ----------
-
-export const setTrips = (list) => {
-  trips = list.map((trip) => ({ ...trip }));
-};
 
 export const getTrips = () => trips.map((trip) => ({ ...trip }));
 
@@ -36,21 +30,41 @@ export const getTripById = (id) => {
   return trip ? { ...trip } : null;
 };
 
-// Menyimpan trip hasil response server: ganti jika id sudah ada, tambah jika baru.
-export const upsertTrip = (trip) => {
-  const index = trips.findIndex((item) => item.id === trip.id);
-  if (index === -1) trips.push({ ...trip });
-  else trips[index] = { ...trips[index], ...trip };
+
+export const setTrips = (list) => {
+  trips = list.map((trip) => ({ ...trip }));
+};
+
+export const addTrip = (data) => {
+  const newTrip = { ...data, id: generateId(), createdAt: new Date().toISOString() };
+  trips.push(newTrip);
+  return { ...newTrip };
+};
+
+
+export const updateTrip = (id, changes) => {
+  const index = trips.findIndex((trip) => trip.id === id);
+  if (index === -1) throw new Error('Destinasi tidak ditemukan.');
+
+  trips[index] = { ...trips[index], ...changes, id };
+  return { ...trips[index] };
+};
+
+export const addSaving = (id, amount) => {
+  const trip = trips.find((item) => item.id === id);
+  if (!trip) throw new Error('Destinasi tidak ditemukan.');
+
+  trip.saved += amount;
   return { ...trip };
 };
 
-export const removeTrip = (id) => {
+
+export const deleteTrip = (id) => {
   const previousLength = trips.length;
   trips = trips.filter((trip) => trip.id !== id);
   return trips.length < previousLength;
 };
 
-// ---------- Query & statistik ----------
 
 const SORTERS = {
   deadline: (a, b) => a.targetDate.localeCompare(b.targetDate),
@@ -65,8 +79,7 @@ export const queryTrips = ({ search = '', status = 'semua', sortBy = 'deadline' 
   const filtered = trips.filter((trip) => {
     const matchesKeyword =
       !keyword ||
-      [trip.destination, trip.location, trip.category?.name ?? '']
-        .some((text) => text.toLowerCase().includes(keyword));
+      [trip.destination, trip.location].some((text) => text.toLowerCase().includes(keyword));
     const matchesStatus = status === 'semua' || getTripStatus(trip) === status;
     return matchesKeyword && matchesStatus;
   });

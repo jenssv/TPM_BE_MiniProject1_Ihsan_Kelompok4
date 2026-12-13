@@ -9,6 +9,9 @@ export const MIN_TARGET_COST = 100_000;
 export const MAX_AMOUNT = 1_000_000_000;
 
 
+export const generateId = () =>
+  `trip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
 const rupiahFormatter = new Intl.NumberFormat('id-ID', {
   style: 'currency',
   currency: 'IDR',
@@ -89,7 +92,7 @@ export const getTripStatus = (trip) => {
 export const validateTrip = ({
   destination,
   location,
-  categoryId,
+  category,
   targetCost,
   saved,
   targetDate,
@@ -105,7 +108,7 @@ export const validateTrip = ({
   if (!location) errors.location = 'Lokasi wajib diisi.';
   else if (location.length > 60) errors.location = 'Lokasi maksimal 60 karakter.';
 
-  if (!categoryId) errors.categoryId = 'Pilih kategori liburan.';
+  if (!category) errors.category = 'Pilih kategori liburan.';
 
   if (Number.isNaN(targetCost)) errors.targetCost = 'Estimasi biaya wajib diisi.';
   else if (targetCost < MIN_TARGET_COST) errors.targetCost = `Estimasi biaya minimal ${formatRupiah(MIN_TARGET_COST)}.`;
